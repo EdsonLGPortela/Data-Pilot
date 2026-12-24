@@ -1,0 +1,25 @@
+﻿# Ambiente virtual
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# Exemplo de configuração pode ser versionado
+!.env.example
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Testes e ferramentas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Arquivos gerados
+dist/
+build/
