@@ -8,6 +8,7 @@ from openai.types.chat import ChatCompletionFunctionToolParam
 
 from src.metrics.sales_metrics import (
     calculate_average_ticket,
+    calculate_average_revenue_per_customer,
     calculate_cancellation_rate,
     calculate_total_revenue,
     count_orders,
@@ -57,6 +58,19 @@ TOOL_DEFINITIONS: list[ChatCompletionFunctionToolParam] = [
     {
         "type": "function",
         "function": {
+            "name": "calculate_average_revenue_per_customer",
+            "description": "Use para consultar a receita média por cliente com pedidos concluídos.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "count_unique_customers",
             "description": "Use para consultar a quantidade de clientes distintos.",
             "parameters": {
@@ -86,6 +100,7 @@ TOOL_FUNCTIONS: dict[str, Callable[[pd.DataFrame], int | float]] = {
     "calculate_total_revenue": calculate_total_revenue,
     "count_orders": count_orders,
     "calculate_average_ticket": calculate_average_ticket,
+    "calculate_average_revenue_per_customer": calculate_average_revenue_per_customer,
     "count_unique_customers": count_unique_customers,
     "calculate_cancellation_rate": calculate_cancellation_rate,
 }

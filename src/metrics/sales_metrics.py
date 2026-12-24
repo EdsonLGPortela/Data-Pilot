@@ -39,6 +39,18 @@ def count_unique_customers(sales: pd.DataFrame) -> int:
     return int(sales["cliente_id"].nunique())
 
 
+def calculate_average_revenue_per_customer(sales: pd.DataFrame) -> float:
+    """Return completed-order revenue per distinct customer with completed sales."""
+    if sales.empty:
+        return 0.0
+
+    completed_sales = sales.loc[sales["status"].eq("concluido")]
+    completed_customers = completed_sales["cliente_id"].nunique()
+    if completed_customers == 0:
+        return 0.0
+    return float(completed_sales["receita"].sum() / completed_customers)
+
+
 def calculate_cancellation_rate(sales: pd.DataFrame) -> float:
     """Return the percentage of distinct orders marked as cancelled."""
     if sales.empty:

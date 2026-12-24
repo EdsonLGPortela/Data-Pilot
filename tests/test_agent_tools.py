@@ -39,11 +39,11 @@ def sales_data() -> pd.DataFrame:
     )
 
 
-def test_defines_five_tools_with_empty_argument_schemas():
+def test_defines_six_tools_with_empty_argument_schemas():
     function_schemas = [tool["function"] for tool in TOOL_DEFINITIONS]
 
     assert {schema["name"] for schema in function_schemas} == set(TOOL_FUNCTIONS)
-    assert len(function_schemas) == 5
+    assert len(function_schemas) == 6
     for schema in function_schemas:
         assert schema.get("description")
         parameters = schema.get("parameters")
@@ -58,6 +58,7 @@ def test_defines_five_tools_with_empty_argument_schemas():
         ("calculate_total_revenue", 170.5),
         ("count_orders", 3),
         ("calculate_average_ticket", 85.25),
+        ("calculate_average_revenue_per_customer", 170.5),
         ("count_unique_customers", 2),
         ("calculate_cancellation_rate", pytest.approx(100 / 3)),
     ],

@@ -9,6 +9,7 @@ from src.dashboard.filters import filter_sales_by_category
 from src.data.data_loader import load_sales_data
 from src.metrics.sales_metrics import (
     calculate_average_ticket,
+    calculate_average_revenue_per_customer,
     calculate_cancellation_rate,
     calculate_total_revenue,
     count_orders,
@@ -40,7 +41,7 @@ def _render_dashboard() -> None:
         "Acompanhe os principais indicadores e a evolução mensal da receita."
     )
 
-    metric_columns = st.columns(5)
+    metric_columns = st.columns(3)
     metric_columns[0].metric(
         "Receita total", _format_brl(calculate_total_revenue(filtered_sales))
     )
@@ -50,12 +51,17 @@ def _render_dashboard() -> None:
     metric_columns[2].metric(
         "Ticket médio", _format_brl(calculate_average_ticket(filtered_sales))
     )
-    metric_columns[3].metric(
+    metric_columns = st.columns(3)
+    metric_columns[0].metric(
         "Clientes únicos", _format_integer(count_unique_customers(filtered_sales))
     )
-    metric_columns[4].metric(
+    metric_columns[1].metric(
         "Taxa de cancelamento",
         f"{calculate_cancellation_rate(filtered_sales):.1f}%",
+    )
+    metric_columns[2].metric(
+        "Receita média por cliente",
+        _format_brl(calculate_average_revenue_per_customer(filtered_sales)),
     )
 
     st.plotly_chart(

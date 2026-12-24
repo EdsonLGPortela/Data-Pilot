@@ -128,6 +128,38 @@ def test_executes_multiple_tools_and_returns_all_results_to_model(
     ]
 
 
+def test_executes_average_revenue_per_customer_tool(
+    monkeypatch, sales_data
+):
+    request_model = MagicMock(
+        side_effect=[
+            _assistant_message(
+                tool_calls=[
+                    _tool_call(
+                        "call-1",
+                        "calculate_average_revenue_per_customer",
+                    )
+                ]
+            ),
+            _assistant_message(
+                content="A receita média por cliente foi R$ 170,50."
+            ),
+        ]
+    )
+    monkeypatch.setattr(
+        assistant_module, "send_chat_completion_with_tools", request_model
+    )
+
+    answer = run_sales_assistant(
+        "Qual é a receita média por cliente?", sales_data
+    )
+
+    assert answer == "A receita média por cliente foi R$ 170,50."
+    returned_tool = request_model.call_args_list[1].args[0][-1]
+    assert returned_tool["tool_call_id"] == "call-1"
+    assert json.loads(returned_tool["content"]) == 170.5
+
+
 def test_propagates_sanitized_openrouter_failures(monkeypatch, sales_data):
     monkeypatch.setattr(
         assistant_module,

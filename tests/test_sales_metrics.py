@@ -3,6 +3,7 @@ import pytest
 
 from src.metrics.sales_metrics import (
     calculate_average_ticket,
+    calculate_average_revenue_per_customer,
     calculate_cancellation_rate,
     calculate_total_revenue,
     count_orders,
@@ -48,6 +49,7 @@ def test_calculates_all_sales_metrics(sales_data):
     assert calculate_average_ticket(sales_data) == pytest.approx(100.0)
     assert count_unique_customers(sales_data) == 3
     assert calculate_cancellation_rate(sales_data) == pytest.approx(50.0)
+    assert calculate_average_revenue_per_customer(sales_data) == pytest.approx(200.0)
 
 
 def test_empty_dataframe_returns_zero_for_all_metrics():
@@ -58,6 +60,25 @@ def test_empty_dataframe_returns_zero_for_all_metrics():
     assert calculate_average_ticket(sales) == 0
     assert count_unique_customers(sales) == 0
     assert calculate_cancellation_rate(sales) == 0
+    assert calculate_average_revenue_per_customer(sales) == 0.0
+
+
+def test_average_revenue_per_customer_counts_distinct_completed_customers(
+    sales_data,
+):
+    sales_data.loc[1, "cliente_id"] = "CLI-4"
+
+    assert calculate_average_revenue_per_customer(sales_data) == pytest.approx(100.0)
+
+
+def test_average_revenue_per_customer_excludes_cancelled_only_customers(sales_data):
+    assert calculate_average_revenue_per_customer(sales_data) == pytest.approx(200.0)
+
+
+def test_average_revenue_per_customer_is_zero_without_completed_orders(sales_data):
+    cancelled_sales = sales_data.loc[sales_data["status"] == "cancelado"]
+
+    assert calculate_average_revenue_per_customer(cancelled_sales) == 0.0
 
 
 def test_average_ticket_is_zero_without_completed_orders():
