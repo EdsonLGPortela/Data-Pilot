@@ -129,11 +129,19 @@ def clean_sales_data(data: pd.DataFrame) -> pd.DataFrame:
         )
 
     completed = cleaned["status"].eq("concluido")
-    cleaned["receita"] = 0.0
-    cleaned.loc[completed, "receita"] = (
+    completed_revenue = (
         cleaned.loc[completed, "quantidade"]
         * cleaned.loc[completed, "preco_unitario"]
     )
+    invalid_revenue = ~completed_revenue.map(math.isfinite)
+    if invalid_revenue.any():
+        raise ValueError(
+            "Receitas não finitas após multiplicar quantidade por preço "
+            f"unitário, linhas do CSV: {_invalid_rows(invalid_revenue)}."
+        )
+
+    cleaned["receita"] = 0.0
+    cleaned.loc[completed_revenue.index, "receita"] = completed_revenue
     return cleaned
 
 

@@ -58,6 +58,16 @@ def test_normalizes_status_and_calculates_revenue(sales_data):
     assert cleaned["receita"].tolist() == [21.0, 0.0]
 
 
+def test_rejects_overflow_in_calculated_revenue(sales_data):
+    sales_data.loc[0, "quantidade"] = "1e308"
+    sales_data.loc[0, "preco_unitario"] = "2"
+
+    with pytest.raises(ValueError, match="Receitas não finitas") as error:
+        clean_sales_data(sales_data)
+
+    assert "linhas do CSV: 2" in str(error.value)
+
+
 def test_accepts_both_valid_statuses(sales_data):
     cleaned = clean_sales_data(sales_data)
 
