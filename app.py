@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+from src.agent.assistant import AssistantError, run_sales_assistant
+from src.agent.openrouter_client import OpenRouterError
 from src.dashboard.charts import build_monthly_revenue_chart
 from src.dashboard.filters import filter_sales_by_category
 from src.data.data_loader import load_sales_data
@@ -65,10 +67,44 @@ def _render_dashboard() -> None:
 def _render_conversation_page() -> None:
     st.title("DataPilot")
     st.subheader("Converse com os dados")
-    st.info(
-        "A funcionalidade de conversação com os dados será implementada "
-        "nas próximas etapas."
+    if "data_pilot_chat_history" not in st.session_state:
+        st.session_state["data_pilot_chat_history"] = []
+
+    history = st.session_state["data_pilot_chat_history"]
+    for message in history:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    question = st.chat_input("Pergunte sobre os indicadores de vendas")
+    if not question:
+        return
+
+    with st.chat_message("user"):
+        st.markdown(question)
+
+    try:
+        sales = load_sales_data()
+        answer = run_sales_assistant(
+            question,
+            sales,
+            conversation_history=history.copy(),
+        )
+    except (OpenRouterError, AssistantError, ValueError, OSError):
+        with st.chat_message("assistant"):
+            st.error(
+                "Não foi possível responder agora. Verifique a configuração "
+                "e os dados e tente novamente."
+            )
+        return
+
+    history.extend(
+        [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": answer},
+        ]
     )
+    with st.chat_message("assistant"):
+        st.markdown(answer)
 
 
 def main() -> None:

@@ -10,7 +10,11 @@ from openai import (
     OpenAI,
     RateLimitError,
 )
-from openai.types.chat import ChatCompletionMessageParam
+from openai.types.chat import (
+    ChatCompletionMessage,
+    ChatCompletionMessageParam,
+    ChatCompletionToolUnionParam,
+)
 
 from src.config import OpenRouterConfig, get_openrouter_config
 
@@ -59,14 +63,50 @@ def send_chat_completion(
     messages: Iterable[ChatCompletionMessageParam],
 ) -> str:
     """Send messages to the configured model and return its text response."""
+    response = _request_chat_completion(messages)
+    if not isinstance(response.content, str):
+        raise OpenRouterResponseError(
+            "O OpenRouter retornou uma resposta sem conteúdo de texto válido."
+        )
+    return response.content
+
+
+def send_chat_completion_with_tools(
+    messages: Iterable[ChatCompletionMessageParam],
+    tools: Iterable[ChatCompletionToolUnionParam],
+) -> ChatCompletionMessage:
+    """Send messages with automatic tool selection and return the model message."""
+    response = _request_chat_completion(messages, tools=tools)
+    if response.tool_calls:
+        return response
+    if not isinstance(response.content, str):
+        raise OpenRouterResponseError(
+            "O OpenRouter retornou uma resposta sem conteúdo de texto válido."
+        )
+    return response
+
+
+def _request_chat_completion(
+    messages: Iterable[ChatCompletionMessageParam],
+    tools: Iterable[ChatCompletionToolUnionParam] | None = None,
+) -> ChatCompletionMessage:
+    """Perform one completion request and translate SDK errors safely."""
     settings = get_openrouter_config()
     client = create_openrouter_client(settings)
 
     try:
-        completion = client.chat.completions.create(
-            model=settings.model,
-            messages=messages,
-        )
+        if tools is None:
+            completion = client.chat.completions.create(
+                model=settings.model,
+                messages=messages,
+            )
+        else:
+            completion = client.chat.completions.create(
+                model=settings.model,
+                messages=messages,
+                tools=tools,
+                tool_choice="auto",
+            )
     except AuthenticationError:
         raise OpenRouterAuthenticationError(
             "OpenRouter rejeitou a chave de API configurada."
@@ -96,10 +136,4 @@ def send_chat_completion(
         raise OpenRouterResponseError(
             "O OpenRouter retornou uma resposta sem escolhas."
         )
-
-    content = completion.choices[0].message.content
-    if content is None or not isinstance(content, str):
-        raise OpenRouterResponseError(
-            "O OpenRouter retornou uma resposta sem conteúdo de texto válido."
-        )
-    return content
+    return completion.choices[0].message
