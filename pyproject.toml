@@ -5,6 +5,8 @@ description = "Data Pilot sales analytics project"
 requires-python = ">=3.11,<4.0"
 dependencies = [
     "pandas>=2.0",
+    "streamlit (>=1.69.0,<2.0.0)",
+    "plotly (>=7.3.0,<8.0.0)",
 ]
 
 [dependency-groups]
