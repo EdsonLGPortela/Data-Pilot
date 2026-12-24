@@ -10,6 +10,8 @@ O Data Pilot é uma aplicação de análise de vendas que combina um dashboard i
 
 A camada de dados lê `data/raw/sales.csv` com pandas e valida as colunas obrigatórias, datas, valores numéricos e status. Os status são normalizados e aceitos como `concluido` ou `cancelado`. Linhas duplicadas idênticas são removidas; pedidos com o mesmo identificador e dados conflitantes são rejeitados. A receita é calculada para pedidos concluídos; pedidos cancelados recebem receita zero. Receitas não finitas após a multiplicação também são rejeitadas.
 
+O dataset contém dados fictícios e é utilizado para fins educacionais e de demonstração.
+
 A função `process_sales_data` permite salvar os dados tratados em `data/processed/sales_clean.csv`. Esse CSV gerado é ignorado pelo Git. O dashboard carrega e trata os dados chamando `load_sales_data`.
 
 ### Dashboard
@@ -230,7 +232,7 @@ Os testes usam dados controlados e mocks para testar a integração com o client
 - Adicionar filtros controlados e parâmetros às ferramentas, com testes para cada regra.
 - Definir uma política de limite ou resumo do histórico da conversa.
 - Validar ou estruturar a resposta final para tornar explícita a origem dos indicadores.
-- Avaliar e documentar uma licença adequada para o projeto e para os dados antes de uma publicação pública.
+- Avaliar e definir uma licença adequada para o código do projeto antes de uma publicação pública.
 
 ## Sobre o projeto
 
