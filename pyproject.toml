@@ -7,6 +7,8 @@ dependencies = [
     "pandas>=2.0",
     "streamlit (>=1.69.0,<2.0.0)",
     "plotly (>=7.3.0,<8.0.0)",
+    "openai (>=3.76.1,<4.0.0)",
+    "python-dotenv (>=1.2.4,<2.0.0)",
 ]
 
 [dependency-groups]
