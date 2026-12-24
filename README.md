@@ -40,6 +40,24 @@ A página **Converse com os dados** permite enviar perguntas em português. O hi
 
 As ferramentas possuem schemas sem parâmetros. O agente associa explicitamente cada nome de ferramenta à função Python correspondente, valida os argumentos recebidos e devolve os resultados numéricos em JSON.
 
+## Demonstração visual
+
+### Dashboard geral
+
+![Dashboard geral com indicadores e receita mensal](docs/images/dashboard-geral.webp.png)
+
+### Dashboard filtrado por categoria
+
+Exemplos do painel com categorias selecionadas:
+
+![Dashboard com várias categorias selecionadas](docs/images/dashboard-categorias.webp.png)
+
+![Dashboard filtrado para a categoria Eletrônicos](docs/images/dashboard-filtro.webp.png)
+
+### Conversa com o agente
+
+![Conversa com o agente sobre indicadores de vendas](docs/images/conversa-agente.webp.png)
+
 ## Arquitetura
 
 ### Fluxo do dashboard
